@@ -1,0 +1,52 @@
+system:
+  results_dir: /app/data/results
+
+website_id: misumi
+llm_config_path: prompts\default_prompt_misumi.yaml
+
+crawler:
+  browser:
+    headless: false
+    user_agent_mode: random
+    java_script_enabled: true
+    viewport:
+      width: 1440
+      height: 900
+  io:
+    output_folder: crawled_results
+
+website:
+  base_url: https://us.misumi-ec.com
+  selectors:
+    initial_tab_click: "a[href='#codeList']"
+    content_element: ".ListItem_seriesName__sW5sN a, .PartNumberColumn_data__mlNqG a, .PartNumberColumn_data__mlNqG span"
+    next_button: "a.Pagination_arrow__czwpl.Pagination_arrowRight__rRbGO"
+  javascript:
+    initial_tab_click_js: |
+      const delayInMilliseconds = 5000;
+      setTimeout(() => {
+          const selector = 'a[href=\'#codeList\']';
+          const elementToClick = document.querySelector(selector);
+          if (elementToClick) {
+              elementToClick.click(); 
+          } 
+      }, delayInMilliseconds);
+    next_button_click_js: |
+      const nextButtonSelector = '%NEXT_BUTTON_SELECTOR%';
+      const nextButton = document.querySelector(nextButtonSelector);
+
+      if (nextButton && nextButton.getAttribute('aria-disabled') !== 'true' && nextButton.offsetWidth > 0) {
+          nextButton.click();
+          return true;
+      }
+      return false;
+  timing:
+    page_timeout_ms: 50000
+    wait_for_timeout_ms: 50000
+    scroll_delay_sec: 0.3
+    delay_after_initial_click: 12.0
+    delay_after_next_click: 5.0
+  
+  series_code_regex: "detail/([^/]+)/"
+  url_template: "https://us.misumi-ec.com/vona2/detail/{series_code}/?HissuCode={title}"
+

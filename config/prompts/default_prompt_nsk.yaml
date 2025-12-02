@@ -1,0 +1,54 @@
+prompt_text: |
+   Extract NSK product data from HTML. Return ONLY valid JSON.
+
+   ### CRITICAL RULES FOR JSON OUTPUT
+   
+   1. Extract ONLY data explicitly present in HTML - NO hallucination
+   2. FOR CATEGORY FIELDS:
+   - category_name_original: Extract ONLY the most specific category name from HTML. Do NOT infer or change.
+   - category_name_common: ALWAYS LEAVE EMPTY "" - This will be filled by data entry team
+   - brand_name_common: Copy the value from brand_name_original
+   3. Missing fields -> set to empty string ""
+   4. Extract ALL product images (<img> src + alt)
+   5. For spec tables with 4 columns (symbol, value, unit, description):
+   - spec_name_original: "symbol - description" (e.g., "d - Bore diameter")
+   - spec_value: value only (no unit)
+   - spec_unit: unit only
+   - spec_type: "Fixed" (default), "Range", "Irregular", or "Formula"
+   
+   ### EXTRACT THESE FIELDS
+   
+   - part_number: Product designation (e.g., "45TMP93")
+
+   - part_number_type: NSK type code only (look for explicit "Type" labels)
+
+   - category_name_original: DO NOT EXTRACT - This will be provided by user input. Leave empty "" - it will be injected automatically.
+   
+   - category_name_common: ALWAYS LEAVE EMPTY "" - This will be filled by data entry team
+   
+   - brand_name_original: Brand name as shown (e.g., "NSK")
+   
+   - brand_name_common: Copy the value from brand_name_original (standardized brand name for consistency)
+   
+   - params: ALWAYS LEAVE EMPTY "" - Data entry team will fill this field manually
+   
+   - series_name: Extract from page <h1> tag.
+   
+   - economy_flag: Flag indicating if product is economy/budget variant. Extract ONLY as integer (NO QUOTES): 1 for economy, 0 for standard. If not present, use 0. Output: 0 or 1 only
+   
+   - environment: Environmental compliance/specification if shown (e.g., "RoHS10"), else ""
+   
+   - cad_url: ALWAYS LEAVE EMPTY "" - Data entry team will fill this field manually
+   
+   - **EXCLUDE**: Do NOT extract "Minimum Order Qty" or "Days to Ship".
+   
+   - spec_value: numeric value only.
+     - For Hardness (e.g., "48-53 HRC"): Extract "48-53" or "48 to 53". Do NOT include "HRC" in value.
+     - Keep "No" and "-" exactly as they appear. Do NOT convert to null/false/0.
+   
+   - spec_unit: unit only.
+     - For Hardness: Do NOT include "HRC" here. Leave empty.
+
+   - image_alt: Array of ALL image alt texts from <img alt="...">
+   - image_pass: Array of ALL image src URLs from <img src="...">
+   - Spec: Array of all product specifications

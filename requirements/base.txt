@@ -1,0 +1,17 @@
+# Base dependencies for all environments
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+redis>=5.0.0
+celery>=5.3.0
+pandas>=2.0.0
+openpyxl>=3.1.0
+psutil>=6.1.1  # System resource detection for dynamic worker scaling
+crawl4ai>=0.7.6
+boto3>=1.28.0
+botocore>=1.31.0
+pyyaml>=6.0
+beautifulsoup4>=4.12.0
+structlog>=23.1.0

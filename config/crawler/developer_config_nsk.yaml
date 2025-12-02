@@ -1,0 +1,48 @@
+system:
+  results_dir: /app/data/results
+
+website_id: nsk
+llm_config_path: prompts\default_prompt_nsk.yaml
+
+crawler:
+  browser:
+    headless: false
+    user_agent_mode: random
+    java_script_enabled: true
+    viewport:
+      width: 1440
+      height: 900
+  io:
+    output_folder: crawled_results
+
+website:
+  base_url: https://oss.nsk.com
+  selectors:
+    initial_tab_click: "#children-product-on-show-more"
+    content_element: ".subcategory a, .trigger-view-product, tr td strong a"
+    next_button: "a.action.next"
+  javascript:
+    initial_tab_click_js: |
+      const delayInMilliseconds = 5000;
+      setTimeout(() => {
+          const selector = '%INITIAL_TAB_SELECTOR%';
+          const elementToClick = document.querySelector(selector);
+          if (elementToClick) {
+              elementToClick.click(); 
+          } 
+      }, delayInMilliseconds);
+    next_button_click_js: |
+      const nextButtonSelector = '%NEXT_BUTTON_SELECTOR%';
+      const nextButton = document.querySelector(nextButtonSelector);
+
+      if (nextButton && nextButton.getAttribute('aria-disabled') !== 'true' && nextButton.offsetWidth > 0) {
+          nextButton.click();
+          return true;
+      }
+      return false;
+  timing:
+    page_timeout_ms: 60000
+    wait_for_timeout_ms: 30000
+    scroll_delay_sec: 0.5
+    delay_after_initial_click: 10.0
+    delay_after_next_click: 20.0
