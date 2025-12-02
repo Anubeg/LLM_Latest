@@ -1,0 +1,20 @@
+# Removed version: '3.8' as per our last conversation
+services:
+  api:
+    command: >
+      python -Xfrozen_modules=off -m debugpy --listen 0.0.0.0:5678 --wait-for-client -m uvicorn src.services.api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "5678:5678"
+
+  worker:
+    entrypoint: [ "/bin/bash", "/app/scripts/entrypoint-worker.sh" ]
+    command: >
+      python -Xfrozen_modules=off -m debugpy --listen 0.0.0.0:5679 -m celery -A src.services.worker.celery_app worker --loglevel=info
+    ports:
+      - "5679:5679"
+
+  frontend:
+    command: >
+      python -Xfrozen_modules=off -m debugpy --listen 0.0.0.0:5680 --wait-for-client -m streamlit run src/services/frontend/app.py
+    ports:
+      - "5680:5680"

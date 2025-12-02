@@ -1,0 +1,22 @@
+# Use a lightweight Python image
+FROM python:3.11-slim
+
+# Set the working directory in the container
+WORKDIR /app
+ENV PYTHONPATH=/app
+
+# Copy the requirements file into the container
+COPY requirements/ /app/requirements/
+
+# Install dependencies (base + development for debugging)
+RUN pip install --no-cache-dir -r requirements/base.txt -r requirements/development.txt
+
+# Copy the Streamlit app
+COPY ./src/ /app/src/
+COPY ./config/ /app/config/
+
+# Expose the port Streamlit runs on
+EXPOSE 8501
+
+# Command to run the Streamlit app
+CMD ["streamlit", "run", "/app/src/services/frontend/app.py", "--server.port=8501", "--server.address=0.0.0.0"]

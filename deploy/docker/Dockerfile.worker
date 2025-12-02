@@ -1,0 +1,36 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+ENV PYTHONPATH=/app
+ENV DEBUG=pw:api
+
+# Install dependencies (base + development for debugging)
+COPY requirements/ /app/requirements/
+RUN pip install --no-cache-dir -r requirements/base.txt -r requirements/development.txt
+RUN playwright install
+RUN playwright install-deps
+
+# Install VNC and Xvfb
+RUN apt-get update && apt-get install -y \
+    xvfb \
+    x11vnc \
+    fluxbox \
+    tightvncpasswd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set DISPLAY environment variable
+ENV DISPLAY=:99
+
+# Copy application code
+COPY ./src/ /app/src/
+COPY ./config/ /app/config/
+COPY ./scripts/ /app/scripts/
+
+# Convert line endings, set permissions, and ensure bash is used
+RUN apt-get update && apt-get install -y dos2unix && \
+    dos2unix /app/scripts/entrypoint-worker.sh && \
+    chmod +x /app/scripts/entrypoint-worker.sh && \
+    rm -rf /var/lib/apt/lists/*
+
+# Set up entrypoint using bash explicitly
+CMD ["/bin/bash", "/app/scripts/entrypoint-worker.sh"]
